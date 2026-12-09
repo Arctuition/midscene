@@ -65,6 +65,7 @@ export interface AnimationScript {
   imageHeight?: number;
   taskId?: string; // ID of the associated ExecutionTask for playback synchronization
   notes?: ExecutionTaskNote[];
+  capturedAt?: number; // when its screenshot was taken
   skippable?: boolean; // adds nothing to the replay, see markSkippableFrames
 }
 
@@ -356,26 +357,22 @@ export const allScriptsFromDump = (
   };
 };
 
-// Notes by the task whose frames show them.
-// `sources` are tasks, or scripts that already carry the notes of their task.
-// Notes of a task that has no frame in `shown` go to the last task before it that has one,
+// Notes by the task whose frames carry them.
+// Notes of a task that has no frame go to the last task before it that has one,
 // or to the first task that has one when there is none before it.
-export const notesByShownTask = (
-  sources: { taskId?: string; notes?: ExecutionTaskNote[] }[],
-  shown: AnimationScript[],
+const notesByTaskWithFrames = (
+  tasks: ExecutionTask[],
+  scripts: AnimationScript[],
 ): Map<string, ExecutionTaskNote[]> => {
-  const shownTaskIds = new Set(shown.map((script) => script.taskId));
+  const taskIdsWithFrames = new Set(scripts.map((script) => script.taskId));
   const result = new Map<string, ExecutionTaskNote[]>();
-  const seenTaskIds = new Set<string>();
   let notes: ExecutionTaskNote[] = [];
-  for (const source of sources) {
-    if (!source.taskId || seenTaskIds.has(source.taskId)) continue;
-    seenTaskIds.add(source.taskId);
-    if (shownTaskIds.has(source.taskId)) {
+  for (const task of tasks) {
+    if (taskIdsWithFrames.has(task.taskId)) {
       if (result.size > 0) notes = [];
-      result.set(source.taskId, notes);
+      result.set(task.taskId, notes);
     }
-    notes.push(...(source.notes ?? []));
+    notes.push(...(task.notes ?? []));
   }
   return result;
 };
@@ -489,7 +486,10 @@ export const generateAnimationScripts = (
   };
 
   // Restored screenshot refs expose the same base64/capturedAt shape used by ScreenshotItem.
-  type ScreenshotData = Pick<ScreenshotItem, 'base64'> | undefined | null;
+  type ScreenshotData =
+    | Pick<ScreenshotItem, 'base64' | 'capturedAt'>
+    | undefined
+    | null;
   const asScreenshot = (s: unknown): ScreenshotData => s as ScreenshotData;
 
   // Helper: create AnimationScript with lazy img getter that defers .base64 read
@@ -498,7 +498,10 @@ export const generateAnimationScripts = (
     screenshot: ScreenshotData,
   ): AnimationScript => {
     if (!screenshot) return base as AnimationScript;
-    const script = { ...base } as AnimationScript;
+    const script = {
+      ...base,
+      capturedAt: screenshot.capturedAt,
+    } as AnimationScript;
     let cachedImg: string | null = null;
     Object.defineProperty(script, 'img', {
       get() {
@@ -784,7 +787,7 @@ export const generateAnimationScripts = (
         )
       : { width: imageWidth, height: imageHeight };
 
-  const notesByTaskId = notesByShownTask(tasksIncluded, scripts);
+  const notesByTaskId = notesByTaskWithFrames(tasksIncluded, scripts);
   for (const script of scripts) {
     if (script.taskId) script.notes = notesByTaskId.get(script.taskId);
   }

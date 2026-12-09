@@ -20,6 +20,7 @@ export interface ScriptFrame {
   img?: string;
   imageWidth?: number;
   imageHeight?: number;
+  capturedAt?: number;
 
   // camera target (img with camera / insight camera phase)
   cameraTarget?: {
@@ -112,6 +113,7 @@ export function calculateFrameMap(
           img: script.img,
           imageWidth: iw,
           imageHeight: ih,
+          capturedAt: script.capturedAt,
           title: script.title,
           subTitle: script.subTitle,
           taskId: script.taskId,
@@ -151,6 +153,7 @@ export function calculateFrameMap(
           img: script.img,
           imageWidth: iw,
           imageHeight: ih,
+          capturedAt: script.capturedAt,
           insightPhaseFrames,
           cameraPhaseFrames,
           highlightElement: script.highlightElement,

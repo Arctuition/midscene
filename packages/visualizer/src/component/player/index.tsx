@@ -25,16 +25,19 @@ import PlayerSettingIcon from '../../icons/player-setting.svg';
 import { type PlaybackSpeedType, useGlobalPreference } from '../../store/store';
 import type { ReportDownloadHandler } from '../../types';
 import { notifyError } from '../../utils';
-import {
-  type AnimationScript,
-  notesByShownTask,
-} from '../../utils/replay-scripts';
+import type { AnimationScript } from '../../utils/replay-scripts';
 import { shouldRestartPlaybackFromBeginning } from './playback-controls';
 import { triggerReportDownload } from './report-download';
 import { StepsTimeline } from './scenes/StepScene';
 import { exportBrandedVideo } from './scenes/export-branded-video';
 import { calculateFrameMap } from './scenes/frame-calculator';
 import type { FrameMap, ScriptFrame } from './scenes/frame-calculator';
+import {
+  isNoteShown,
+  noteMinShowMs,
+  notesInScripts,
+  placeNotesOnFrames,
+} from './scenes/note-frames';
 import { getPlaybackFrameState } from './scenes/playback-frame';
 import { useFramePlayer } from './use-frame-player';
 
@@ -218,13 +221,17 @@ export function Player(props?: {
     return getPlaybackFrameState(frameMap, player.currentFrame);
   }, [frameMap, player.currentFrame]);
 
-  const notesByTaskId = useMemo(
-    () => notesByShownTask(props?.replayScripts ?? [], scripts ?? []),
-    [props?.replayScripts, scripts],
+  const placedNotes = useMemo(() => {
+    if (!frameMap) return [];
+    const notes = notesInScripts(props?.replayScripts ?? []);
+    return placeNotesOnFrames(notes, frameMap, effectiveEndFrame);
+  }, [effectiveEndFrame, frameMap, props?.replayScripts]);
+  const noteMinFrames = Math.ceil(
+    (noteMinShowMs / 1000) * (frameMap?.fps ?? 30) * playbackSpeed,
   );
-  const currentNotes = currentFrameState?.taskId
-    ? notesByTaskId.get(currentFrameState.taskId)
-    : undefined;
+  const currentNotes = placedNotes.filter((placed) =>
+    isNoteShown(placed, player.currentFrame, noteMinFrames),
+  );
 
   const handleDownloadReport = useCallback(async () => {
     if (props?.reportFormat === 'html-and-external-assets' && props.reportUrl) {
@@ -538,9 +545,9 @@ export function Player(props?: {
           </div>
         </div>
 
-        {subtitleEnabled && currentNotes && (
+        {subtitleEnabled && currentNotes.length > 0 && (
           <div className="player-notes">
-            {currentNotes.map((note, index) => (
+            {currentNotes.map(({ note }, index) => (
               <div className="player-note" key={`${note.ts}-${index}`}>
                 {note.title}
               </div>
