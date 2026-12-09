@@ -268,6 +268,27 @@ export function PlaywrightCaseSelector({
     setIsExpanded(false);
   };
 
+  // Command / Ctrl + Left / Right switches to the previous / next case.
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      const currentIndex = filteredDumps.findIndex(
+        (dump) =>
+          dump.attributes.playwright_test_id ===
+          playwrightAttributes?.playwright_test_id,
+      );
+      const nextDump =
+        filteredDumps[currentIndex + (e.key === 'ArrowRight' ? 1 : -1)];
+      if (nextDump) handlePlaywrightTaskSelect(nextDump);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [filteredDumps, playwrightAttributes]);
+
   const selectedTimingRange = useMemo(() => {
     if (!selected?.executions) return null;
     return getTimingRangeFromTasks(selected.executions);
@@ -288,7 +309,11 @@ export function PlaywrightCaseSelector({
       className={`modern-playwright-selector ${isExpanded ? 'expanded' : ''}`}
     >
       {/* Header */}
-      <div className="selector-header" onClick={toggleExpanded}>
+      <div
+        className="selector-header"
+        title="Switch case: Command + Left / Right"
+        onClick={toggleExpanded}
+      >
         <div className="header-content">{displayHeader}</div>
         <div className="arrow-icon">
           {isExpanded ? <UpOutlined /> : <DownOutlined />}
