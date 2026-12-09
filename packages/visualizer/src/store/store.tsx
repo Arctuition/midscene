@@ -49,6 +49,7 @@ export const useGlobalPreference = create<{
   playbackSpeed: PlaybackSpeedType;
   subtitleEnabled: boolean;
   skipWaiting: boolean;
+  notesVisible: boolean;
   setBackgroundVisible: (visible: boolean) => void;
   setElementsVisible: (visible: boolean) => void;
   setAutoZoom: (enabled: boolean) => void;
@@ -57,6 +58,7 @@ export const useGlobalPreference = create<{
   setPlaybackSpeed: (speed: PlaybackSpeedType) => void;
   setSubtitleEnabled: (enabled: boolean) => void;
   setSkipWaiting: (enabled: boolean) => void;
+  setNotesVisible: (visible: boolean) => void;
 }>((set) => {
   const savedAutoZoom = localStorage.getItem(AUTO_ZOOM_KEY) !== 'false';
   const savedBackgroundVisible =
@@ -131,6 +133,9 @@ export const useGlobalPreference = create<{
       set({ skipWaiting: enabled });
       localStorage.setItem(SKIP_WAITING_KEY, enabled.toString());
     },
+    // Not saved: every page load shows the notes.
+    notesVisible: true,
+    setNotesVisible: (visible: boolean) => set({ notesVisible: visible }),
   };
 });
 

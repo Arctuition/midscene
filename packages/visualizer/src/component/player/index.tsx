@@ -9,6 +9,7 @@ import {
   ExportOutlined,
   FastForwardOutlined,
   FontSizeOutlined,
+  MessageOutlined,
   PauseOutlined,
   ThunderboltOutlined,
 } from '@ant-design/icons';
@@ -99,6 +100,8 @@ export function Player(props?: {
     setSubtitleEnabled,
     skipWaiting,
     setSkipWaiting,
+    notesVisible,
+    setNotesVisible,
   } = useGlobalPreference();
 
   useEffect(() => {
@@ -545,7 +548,7 @@ export function Player(props?: {
           </div>
         </div>
 
-        {subtitleEnabled && currentNotes.length > 0 && (
+        {notesVisible && currentNotes.length > 0 && (
           <div className="player-notes">
             {currentNotes.map(({ note }, index) => (
               <div className="player-note" key={`${note.ts}-${index}`}>
@@ -786,6 +789,39 @@ export function Player(props?: {
                           setSkipWaiting(checked);
                           player.seekTo(0);
                         }}
+                      />
+                    </div>
+
+                    {/* Notes toggle */}
+                    <div
+                      className="player-settings-item"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        height: '32px',
+                        padding: '0 8px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <MessageOutlined
+                          style={{ width: '16px', height: '16px' }}
+                        />
+                        <span style={{ fontSize: '14px', marginRight: '16px' }}>
+                          Notes
+                        </span>
+                      </div>
+                      <Switch
+                        size="small"
+                        checked={notesVisible}
+                        onChange={(checked) => setNotesVisible(checked)}
                       />
                     </div>
 
