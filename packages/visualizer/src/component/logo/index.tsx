@@ -13,10 +13,12 @@ export const Logo = ({
   hideLogo = false,
   lightSrc = LogoUrlLight,
   darkSrc = LogoUrlDark,
+  href = 'https://www.midscenejs.com/',
 }: {
   hideLogo?: boolean;
   lightSrc?: string;
   darkSrc?: string;
+  href?: string;
 }) => {
   const { isDarkMode } = useTheme();
 
@@ -28,8 +30,8 @@ export const Logo = ({
 
   return (
     <div className="logo">
-      <a href="https://www.midscenejs.com/" target="_blank" rel="noreferrer">
-        <img alt="Midscene_logo" src={logoSrc} />
+      <a href={href} target="_blank" rel="noreferrer">
+        <img alt="logo" src={logoSrc} />
       </a>
     </div>
   );
