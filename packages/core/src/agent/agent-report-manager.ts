@@ -20,6 +20,8 @@ import { executionRecordsToReportInput } from '../test-runner/reporting/executio
 import {
   type AgentOpt,
   type ExecutionDump,
+  type ExecutionTask,
+  type ExecutionTaskNote,
   ReportActionDump,
   type ReportMeta,
 } from '../types';
@@ -60,7 +62,16 @@ interface AgentReportState {
   yamlScopeId: string;
   yamlRecords: WorkflowExecutionRecord[];
   activeOperations: Set<Promise<unknown>>;
+  /** Notes recorded before any task started. */
+  pendingNotes: ExecutionTaskNote[];
 }
+
+const addNoteToTask = (task: ExecutionTask, note: ExecutionTaskNote) => {
+  const notes = task.notes ?? [];
+  const index = notes.findIndex((item) => item.ts > note.ts);
+  notes.splice(index === -1 ? notes.length : index, 0, note);
+  task.notes = notes;
+};
 
 /** Owns report state and persistence; execution and device ownership stay with Agent. */
 export class AgentReportManager {
@@ -235,6 +246,7 @@ export class AgentReportManager {
       yamlScopeId: uuid(),
       yamlRecords: [],
       activeOperations: new Set(),
+      pendingNotes: [],
     };
     if (session) {
       state.generator = session.createRecorder(() => this.isReportBusy(state));
@@ -252,6 +264,7 @@ export class AgentReportManager {
     report.executionIndexByRunner = new WeakMap();
     report.lastExecution = undefined;
     report.yamlRecords.length = 0;
+    report.pendingNotes = [];
   }
 
   private assertReportIdle(): void {
@@ -354,6 +367,7 @@ export class AgentReportManager {
       'Cannot append to a finalized report. Await resetDump() first.',
     );
     const currentDump = this.dump;
+    this.attachPendingNotes(execution);
     if (runner) {
       const existingIndex = this.reportState.executionIndexByRunner.get(runner);
       if (existingIndex !== undefined) {
@@ -368,6 +382,39 @@ export class AgentReportManager {
       return;
     }
     currentDump.executions.push(execution);
+  }
+
+  /**
+   * Attach a note to the latest task that started at or before the note.
+   * Returns the execution that holds the task, so the caller can write it out.
+   */
+  recordNote(note: ExecutionTaskNote): ExecutionDump | undefined {
+    let target: { execution: ExecutionDump; task: ExecutionTask } | undefined;
+    let targetStart = Number.NEGATIVE_INFINITY;
+    for (const execution of this.dump.executions) {
+      for (const task of execution.tasks) {
+        const start = task.timing?.start;
+        if (start === undefined || start > note.ts || start < targetStart) {
+          continue;
+        }
+        target = { execution, task };
+        targetStart = start;
+      }
+    }
+    if (!target) {
+      this.reportState.pendingNotes.push(note);
+      return undefined;
+    }
+    addNoteToTask(target.task, note);
+    return target.execution;
+  }
+
+  private attachPendingNotes(execution: ExecutionDump) {
+    const report = this.reportState;
+    const firstTask = execution.tasks[0];
+    if (!firstTask || report.pendingNotes.length === 0) return;
+    for (const note of report.pendingNotes) addNoteToTask(firstTask, note);
+    report.pendingNotes = [];
   }
 
   dumpDataString(opt?: { inlineScreenshots?: boolean }) {

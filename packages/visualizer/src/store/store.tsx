@@ -9,6 +9,7 @@ const MODEL_CALL_DETAILS_KEY = 'midscene-model-call-details';
 const DARK_MODE_KEY = 'midscene-dark-mode';
 const PLAYBACK_SPEED_KEY = 'midscene-playback-speed';
 const SUBTITLE_ENABLED_KEY = 'midscene-subtitle-enabled';
+const SKIP_WAITING_KEY = 'midscene-skip-waiting';
 
 const parseBooleanParam = (value: string | null): boolean | undefined => {
   if (value === null) {
@@ -47,6 +48,7 @@ export const useGlobalPreference = create<{
   darkModeEnabled: boolean;
   playbackSpeed: PlaybackSpeedType;
   subtitleEnabled: boolean;
+  skipWaiting: boolean;
   setBackgroundVisible: (visible: boolean) => void;
   setElementsVisible: (visible: boolean) => void;
   setAutoZoom: (enabled: boolean) => void;
@@ -54,6 +56,7 @@ export const useGlobalPreference = create<{
   setDarkModeEnabled: (enabled: boolean) => void;
   setPlaybackSpeed: (speed: PlaybackSpeedType) => void;
   setSubtitleEnabled: (enabled: boolean) => void;
+  setSkipWaiting: (enabled: boolean) => void;
 }>((set) => {
   const savedAutoZoom = localStorage.getItem(AUTO_ZOOM_KEY) !== 'false';
   const savedBackgroundVisible =
@@ -122,6 +125,11 @@ export const useGlobalPreference = create<{
     setSubtitleEnabled: (enabled: boolean) => {
       set({ subtitleEnabled: enabled });
       localStorage.setItem(SUBTITLE_ENABLED_KEY, enabled.toString());
+    },
+    skipWaiting: localStorage.getItem(SKIP_WAITING_KEY) !== 'false',
+    setSkipWaiting: (enabled: boolean) => {
+      set({ skipWaiting: enabled });
+      localStorage.setItem(SKIP_WAITING_KEY, enabled.toString());
     },
   };
 });

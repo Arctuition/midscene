@@ -7,6 +7,7 @@ import { getCenterHighlightBox } from './highlight-element';
 import type {
   ExecutionDump,
   ExecutionTask,
+  ExecutionTaskNote,
   ExecutionTaskPlanning,
   IExecutionDump,
   IReportActionDump,
@@ -63,6 +64,8 @@ export interface AnimationScript {
   imageWidth?: number;
   imageHeight?: number;
   taskId?: string; // ID of the associated ExecutionTask for playback synchronization
+  notes?: ExecutionTaskNote[];
+  skippable?: boolean; // adds nothing to the replay, see markSkippableFrames
 }
 
 const stillDuration = 900;
@@ -341,6 +344,8 @@ export const allScriptsFromDump = (
     },
   );
 
+  markSkippableFrames(allScriptsWithoutIntermediateDoneFrame, executions);
+
   return {
     scripts: allScriptsWithoutIntermediateDoneFrame,
     width: firstWidth,
@@ -349,6 +354,69 @@ export const allScriptsFromDump = (
     modelBriefs: metaInfo.modelBriefs,
     deviceType: metaInfo.deviceType,
   };
+};
+
+// Notes by the task whose frames show them.
+// `sources` are tasks, or scripts that already carry the notes of their task.
+// Notes of a task that has no frame in `shown` go to the last task before it that has one,
+// or to the first task that has one when there is none before it.
+export const notesByShownTask = (
+  sources: { taskId?: string; notes?: ExecutionTaskNote[] }[],
+  shown: AnimationScript[],
+): Map<string, ExecutionTaskNote[]> => {
+  const shownTaskIds = new Set(shown.map((script) => script.taskId));
+  const result = new Map<string, ExecutionTaskNote[]>();
+  const seenTaskIds = new Set<string>();
+  let notes: ExecutionTaskNote[] = [];
+  for (const source of sources) {
+    if (!source.taskId || seenTaskIds.has(source.taskId)) continue;
+    seenTaskIds.add(source.taskId);
+    if (shownTaskIds.has(source.taskId)) {
+      if (result.size > 0) notes = [];
+      result.set(source.taskId, notes);
+    }
+    notes.push(...(source.notes ?? []));
+  }
+  return result;
+};
+
+// Marks the frames that add nothing to the replay, so the player can skip them:
+// a gap between steps, a round of a wait before its last round,
+// and a frame that shows the picture already on screen.
+// A check (an assert, the last round of a wait) always plays,
+// because its text says what was checked.
+// A failed task keeps its frames, because they show the error.
+const markSkippableFrames = (
+  scripts: AnimationScript[],
+  executions: (ExecutionDump | IExecutionDump)[],
+) => {
+  const taskById = new Map<string, ExecutionTask>();
+  const waitingTaskIds = new Set<string>();
+  for (const { tasks } of executions) {
+    tasks.forEach((task, index) => {
+      taskById.set(task.taskId, task);
+      if (
+        task.subType === 'WaitFor' &&
+        tasks[index + 1]?.subType === 'WaitFor'
+      ) {
+        waitingTaskIds.add(task.taskId);
+      }
+    });
+  }
+  let shownImg: string | undefined;
+  scripts.forEach((script, index) => {
+    if (script.type !== 'img' && script.type !== 'insight') return;
+    const task = script.taskId ? taskById.get(script.taskId) : undefined;
+    const isCheck = task?.type === 'Insight';
+    script.skippable =
+      script.type === 'img' &&
+      index < scripts.length - 1 &&
+      (!task || task.status === 'finished') &&
+      (!script.img ||
+        waitingTaskIds.has(script.taskId ?? '') ||
+        (!isCheck && script.img === shownImg));
+    if (!script.skippable && script.img) shownImg = script.img;
+  });
 };
 
 export const generateAnimationScripts = (
@@ -715,6 +783,11 @@ export const generateAnimationScripts = (
           imageHeight,
         )
       : { width: imageWidth, height: imageHeight };
+
+  const notesByTaskId = notesByShownTask(tasksIncluded, scripts);
+  for (const script of scripts) {
+    if (script.taskId) script.notes = notesByTaskId.get(script.taskId);
+  }
 
   scripts.push({
     title: 'End',

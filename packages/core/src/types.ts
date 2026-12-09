@@ -603,6 +603,20 @@ export interface RecordToReportOptions {
   screenshots?: RecordToReportScreenshot[];
 }
 
+export interface RecordNoteToReportOptions {
+  /** Longer text shown in the task detail. */
+  content?: string;
+  /** When the noted thing happened, in ms since epoch. Defaults to now. */
+  ts?: number;
+}
+
+/** A text note attached to a task. It takes no screenshot and adds no step. */
+export interface ExecutionTaskNote {
+  ts: number;
+  title: string;
+  content?: string;
+}
+
 export type ExecutionTaskType = 'Planning' | 'Insight' | 'Action Space' | 'Log';
 
 export interface ExecutorContext {
@@ -711,6 +725,8 @@ export type ExecutionTask<
     searchArea?: Rect;
     searchAreaUsage?: AIUsageInfo;
     reasoning_content?: string;
+    /** Notes from recordNoteToReport, in time order. */
+    notes?: ExecutionTaskNote[];
   };
 
 export interface IExecutionDump extends DumpMeta {

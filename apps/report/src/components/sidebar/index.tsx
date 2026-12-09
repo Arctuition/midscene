@@ -565,16 +565,27 @@ const Sidebar = (props: SidebarProps = {}): JSX.Element => {
             ? `${typeStr(task)} - ${task.output?.log}`
             : typeStr(task);
         return (
-          <div className="title">
-            <span className="status-icon">{getStatusIcon(task)}</span>
-            <span>{taskName}</span>
-            {getTitleIcon(task)}
-            {getCacheTag(task)}
-            {getDomIncludedTag(task)}
-            {getDeepLocateTag(task)}
-            {getXPathTag(task)}
-            {getDeepThinkTag(task)}
-            {getObservedTag(task)}
+          <div className="task-title-with-notes">
+            <div className="title">
+              <span className="status-icon">{getStatusIcon(task)}</span>
+              <span>{taskName}</span>
+              {getTitleIcon(task)}
+              {getCacheTag(task)}
+              {getDomIncludedTag(task)}
+              {getDeepLocateTag(task)}
+              {getXPathTag(task)}
+              {getDeepThinkTag(task)}
+              {getObservedTag(task)}
+            </div>
+            {task.notes?.map((note, index) => (
+              <div
+                className="task-note"
+                key={`${note.ts}-${index}`}
+                title={note.content}
+              >
+                {note.title}
+              </div>
+            ))}
           </div>
         );
       }
@@ -669,7 +680,7 @@ const Sidebar = (props: SidebarProps = {}): JSX.Element => {
                   key={record.key}
                   id={anchorId}
                   data-task-id={taskId}
-                  className={`task-row ${isSelected ? 'selected' : ''} ${isPlaying ? 'playing' : ''}`}
+                  className={`task-row ${isSelected ? 'selected' : ''} ${isPlaying ? 'playing' : ''} ${task.notes?.length ? 'has-notes' : ''}`}
                   onClick={() => {
                     setActiveTask(task);
                     setReplayAllMode?.(false);

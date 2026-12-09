@@ -335,6 +335,20 @@
         height: 32px;
         align-items: center;
 
+        &.has-notes {
+          height: auto;
+          min-height: 32px;
+          padding: 7px 0;
+          align-items: flex-start;
+        }
+
+        .task-title-with-notes {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          width: 100%;
+        }
+
         &:hover {
           background: @hover-bg;
         }
@@ -480,6 +494,16 @@
 
     // Column styles
     .column-type {
+      .task-note {
+        padding-left: 18px;
+        font-size: 12px;
+        line-height: 18px;
+        color: #1677ff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       .title {
         display: flex;
         align-items: center;

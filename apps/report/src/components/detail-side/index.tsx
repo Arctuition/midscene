@@ -1107,6 +1107,22 @@ const DetailSide = ({ onClose }: { onClose?: () => void }): JSX.Element => {
           </summary>
           {taskInput}
         </details>
+        {task?.notes?.length ? (
+          <details open>
+            <summary>
+              <span className="summary-text">Notes</span>
+            </summary>
+            <div className="item-list">
+              {task.notes.map((note, index) => (
+                <CollapsibleCard
+                  key={`${note.ts}-${index}`}
+                  title={note.title}
+                  content={note.content || note.title}
+                />
+              ))}
+            </div>
+          </details>
+        ) : null}
         {outputDataContent && (
           <details open>
             <summary>

@@ -39,6 +39,7 @@ import {
   type OnTaskStartTip,
   type PlanningAction,
   type QueryOptions,
+  type RecordNoteToReportOptions,
   type RecordToReportOptions,
   type RecordToReportScreenshot,
   type Rect,
@@ -1893,6 +1894,27 @@ export class Agent<InterfaceType extends AbstractInterface = AbstractInterface>
 
     // Call all registered dump update listeners
     this.notifyDumpUpdateListeners(executionDump);
+  }
+
+  /**
+   * Attach a text note to the task running at the note's time.
+   * Unlike recordToReport, it takes no screenshot and adds no step.
+   */
+  async recordNoteToReport(title: string, opt?: RecordNoteToReportOptions) {
+    if (typeof title !== 'string' || !title) {
+      throw new Error('recordNoteToReport: title must be a non-empty string');
+    }
+    return this.withReportOperation(async () => {
+      const execution = this.reportManager.recordNote({
+        ts: opt?.ts ?? Date.now(),
+        title,
+        content: opt?.content,
+      });
+      if (!execution) return;
+      this.writeOutActionDumps(execution);
+      await this.reportManager.flushPendingWrites();
+      this.notifyDumpUpdateListeners(execution);
+    });
   }
 
   async recordErrorToReport(

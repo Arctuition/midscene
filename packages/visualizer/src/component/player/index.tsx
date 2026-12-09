@@ -7,6 +7,7 @@ import {
   DownloadOutlined,
   ExpandOutlined,
   ExportOutlined,
+  FastForwardOutlined,
   FontSizeOutlined,
   PauseOutlined,
   ThunderboltOutlined,
@@ -24,7 +25,10 @@ import PlayerSettingIcon from '../../icons/player-setting.svg';
 import { type PlaybackSpeedType, useGlobalPreference } from '../../store/store';
 import type { ReportDownloadHandler } from '../../types';
 import { notifyError } from '../../utils';
-import type { AnimationScript } from '../../utils/replay-scripts';
+import {
+  type AnimationScript,
+  notesByShownTask,
+} from '../../utils/replay-scripts';
 import { shouldRestartPlaybackFromBeginning } from './playback-controls';
 import { triggerReportDownload } from './report-download';
 import { StepsTimeline } from './scenes/StepScene';
@@ -90,6 +94,8 @@ export function Player(props?: {
     setPlaybackSpeed,
     subtitleEnabled,
     setSubtitleEnabled,
+    skipWaiting,
+    setSkipWaiting,
   } = useGlobalPreference();
 
   useEffect(() => {
@@ -98,7 +104,13 @@ export function Player(props?: {
     }
   }, [props?.autoZoom, setAutoZoom]);
 
-  const scripts = props?.replayScripts;
+  const scripts = useMemo(
+    () =>
+      skipWaiting
+        ? props?.replayScripts?.filter((script) => !script.skippable)
+        : props?.replayScripts,
+    [props?.replayScripts, skipWaiting],
+  );
   const frameMap = useMemo<FrameMap | null>(() => {
     if (!scripts || scripts.length === 0) return null;
     return calculateFrameMap(scripts, {
@@ -205,6 +217,14 @@ export function Player(props?: {
     if (!frameMap) return null;
     return getPlaybackFrameState(frameMap, player.currentFrame);
   }, [frameMap, player.currentFrame]);
+
+  const notesByTaskId = useMemo(
+    () => notesByShownTask(props?.replayScripts ?? [], scripts ?? []),
+    [props?.replayScripts, scripts],
+  );
+  const currentNotes = currentFrameState?.taskId
+    ? notesByTaskId.get(currentFrameState.taskId)
+    : undefined;
 
   const handleDownloadReport = useCallback(async () => {
     if (props?.reportFormat === 'html-and-external-assets' && props.reportUrl) {
@@ -518,6 +538,16 @@ export function Player(props?: {
           </div>
         </div>
 
+        {subtitleEnabled && currentNotes && (
+          <div className="player-notes">
+            {currentNotes.map((note, index) => (
+              <div className="player-note" key={`${note.ts}-${index}`}>
+                {note.title}
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Subtitle — rendered in display coordinates, outside scaled content */}
         {subtitleEnabled && subtitle && (
           <div className="player-subtitle">
@@ -713,6 +743,42 @@ export function Player(props?: {
                         size="small"
                         checked={subtitleEnabled}
                         onChange={(checked) => setSubtitleEnabled(checked)}
+                      />
+                    </div>
+
+                    {/* Skip waiting toggle */}
+                    <div
+                      className="player-settings-item"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        height: '32px',
+                        padding: '0 8px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <FastForwardOutlined
+                          style={{ width: '16px', height: '16px' }}
+                        />
+                        <span style={{ fontSize: '14px', marginRight: '16px' }}>
+                          Skip waiting
+                        </span>
+                      </div>
+                      <Switch
+                        size="small"
+                        checked={skipWaiting}
+                        onChange={(checked) => {
+                          setSkipWaiting(checked);
+                          player.seekTo(0);
+                        }}
                       />
                     </div>
 
