@@ -29,6 +29,7 @@ import {
   downloadMarkdownZip,
   markdownZipDownloadTooltip,
 } from '../../utils/markdown-export';
+import { isDetailsShown } from '../../utils/player-only';
 import OpenInPlayground from '../open-in-playground';
 import { sanitizeJsonViewData } from './json-view-data';
 import { getExecutionMarkdownView } from './markdown-view';
@@ -369,61 +370,63 @@ const DetailPanel = ({
 
   return (
     <div className="detail-panel">
-      <div className="view-switcher">
-        <Segmented
-          shape="round"
-          options={options}
-          value={viewType}
-          onChange={(value: any) => {
-            setViewType(value);
-          }}
-        />
+      {isDetailsShown() && (
+        <div className="view-switcher">
+          <Segmented
+            shape="round"
+            options={options}
+            value={viewType}
+            onChange={(value: any) => {
+              setViewType(value);
+            }}
+          />
 
-        <div className="view-switcher-actions">
-          {viewType === VIEW_TYPE_MARKDOWN &&
-            markdownResult?.status === 'ready' && (
-              <Tooltip title={markdownZipDownloadTooltip}>
-                <a
-                  className="download-zip-link"
-                  onClick={() =>
-                    void downloadMarkdownZip(
-                      markdownResult.markdown,
-                      markdownResult.attachments,
-                      safeName || 'report',
-                    )
-                  }
+          <div className="view-switcher-actions">
+            {viewType === VIEW_TYPE_MARKDOWN &&
+              markdownResult?.status === 'ready' && (
+                <Tooltip title={markdownZipDownloadTooltip}>
+                  <a
+                    className="download-zip-link"
+                    onClick={() =>
+                      void downloadMarkdownZip(
+                        markdownResult.markdown,
+                        markdownResult.attachments,
+                        safeName || 'report',
+                      )
+                    }
+                  >
+                    <DownloadOutlined /> Download ZIP
+                  </a>
+                </Tooltip>
+              )}
+            {viewType === VIEW_TYPE_JSON && activeTaskJsonText && (
+              <Tooltip title="Copy JSON">
+                <button
+                  type="button"
+                  className="copy-json-link"
+                  aria-label="Copy JSON"
+                  onClick={() => {
+                    navigator.clipboard
+                      .writeText(activeTaskJsonText)
+                      .then(() => {
+                        message.success('JSON copied to clipboard');
+                      })
+                      .catch(() => {
+                        message.error('Copy failed');
+                      });
+                  }}
                 >
-                  <DownloadOutlined /> Download ZIP
-                </a>
+                  <CopyOutlined />
+                  <span className="copy-json-label">Copy JSON</span>
+                </button>
               </Tooltip>
             )}
-          {viewType === VIEW_TYPE_JSON && activeTaskJsonText && (
-            <Tooltip title="Copy JSON">
-              <button
-                type="button"
-                className="copy-json-link"
-                aria-label="Copy JSON"
-                onClick={() => {
-                  navigator.clipboard
-                    .writeText(activeTaskJsonText)
-                    .then(() => {
-                      message.success('JSON copied to clipboard');
-                    })
-                    .catch(() => {
-                      message.error('Copy failed');
-                    });
-                }}
-              >
-                <CopyOutlined />
-                <span className="copy-json-label">Copy JSON</span>
-              </button>
-            </Tooltip>
-          )}
-          <OpenInPlayground
-            context={(activeTask as ExecutionTaskPlanning)?.uiContext}
-          />
+            <OpenInPlayground
+              context={(activeTask as ExecutionTaskPlanning)?.uiContext}
+            />
+          </div>
         </div>
-      </div>
+      )}
       <div className="detail-content">{content}</div>
     </div>
   );

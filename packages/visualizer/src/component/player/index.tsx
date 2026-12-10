@@ -1,4 +1,5 @@
 'use client';
+import type { ExecutionTaskNote } from '@midscene/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './index.less';
 import {
@@ -82,6 +83,8 @@ export function Player(props?: {
   canDownloadReport?: boolean;
   onDownloadReport?: ReportDownloadHandler;
   onTaskChange?: (taskId: string | null) => void;
+  /** Makes the notes on the picture clickable. */
+  onNoteClick?: (note: ExecutionTaskNote) => void;
   /** Start playback automatically on mount. Defaults to true. */
   autoPlay?: boolean;
   /** Hide the bottom playback control bar entirely. Defaults to false. */
@@ -550,11 +553,25 @@ export function Player(props?: {
 
         {notesVisible && currentNotes.length > 0 && (
           <div className="player-notes">
-            {currentNotes.map(({ note }, index) => (
-              <div className="player-note" key={`${note.ts}-${index}`}>
-                {note.title}
-              </div>
-            ))}
+            {currentNotes.map(({ note }, index) =>
+              props?.onNoteClick ? (
+                <button
+                  type="button"
+                  className="player-note clickable"
+                  key={`${note.ts}-${index}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    props.onNoteClick?.(note);
+                  }}
+                >
+                  {note.title}
+                </button>
+              ) : (
+                <div className="player-note" key={`${note.ts}-${index}`}>
+                  {note.title}
+                </div>
+              ),
+            )}
           </div>
         )}
 

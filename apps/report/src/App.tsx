@@ -33,7 +33,11 @@ import GlobalHoverPreview from './components/global-hover-preview';
 import { Logo } from './components/logo';
 import { useMarkdownScrollSync } from './components/markdown-scroll-sync';
 import Sidebar from './components/sidebar';
-import { type DumpStoreType, useExecutionDump } from './components/store';
+import {
+  type DumpStoreType,
+  useAllCurrentTasks,
+  useExecutionDump,
+} from './components/store';
 import { useTaskHashAnchor } from './components/store/use-task-hash-anchor';
 import TestRunnerReport from './components/test-runner';
 import Timeline from './components/timeline';
@@ -173,6 +177,8 @@ function Visualizer(props: VisualizerProps): JSX.Element {
     return { ...options, playerOnly: embedded ? false : options.playerOnly };
   }, [embedded]);
   const showToolbar = useMemo(isToolbarShown, []);
+  const allTasks = useAllCurrentTasks();
+  const setActiveTask = useExecutionDump((store) => store.setActiveTask);
   const showDetails = useMemo(isDetailsShown, []);
   const activeTask = useExecutionDump((store) => store.activeTask);
   const showInformation = showDetails || Boolean(activeTask?.notes?.length);
@@ -344,6 +350,12 @@ function Visualizer(props: VisualizerProps): JSX.Element {
             imageWidth={insightWidth!}
             imageHeight={insightHeight!}
             onTaskChange={setPlayingTaskId}
+            onNoteClick={(note) => {
+              const task = allTasks.find((t) => t.notes?.includes(note));
+              if (!task) return;
+              setActiveTask(task);
+              setPlayingTaskId(null);
+            }}
             autoPlay={autoPlay}
           />
         </div>

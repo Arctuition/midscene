@@ -149,6 +149,18 @@
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+
+      &.clickable {
+        border: none;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        pointer-events: auto;
+
+        &:hover {
+          background: rgba(22, 119, 255, 1);
+        }
+      }
     }
   }
 
