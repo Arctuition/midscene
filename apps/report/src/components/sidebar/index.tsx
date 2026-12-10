@@ -859,19 +859,21 @@ const Sidebar = (props: SidebarProps = {}): JSX.Element => {
               ))}
           </div>
         </div>
-        <div className="executions-tip">
-          <span className="tip-icon">?</span>
-          <span className="tip-text">
-            How to insert a custom log entry ?{' '}
-            <a
-              href="https://www.midscenejs.com/api#agentlogscreenshot"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learn more
-            </a>
-          </span>
-        </div>
+        {isDetailsShown() && (
+          <div className="executions-tip">
+            <span className="tip-icon">?</span>
+            <span className="tip-text">
+              How to insert a custom log entry ?{' '}
+              <a
+                href="https://www.midscenejs.com/api#agentlogscreenshot"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Learn more
+              </a>
+            </span>
+          </div>
+        )}
       </div>
     </div>
   ) : null;

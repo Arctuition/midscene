@@ -101,24 +101,26 @@ const ReportOverview = (props: {
             <div className="stats-label">Failed</div>
           </div>
         </Tooltip>
-        <Tooltip
-          title={
-            testStats.otherTests.length > 0 ? (
-              <div>
-                {testStats.otherTests.map((entry, index) => (
-                  <div key={index}>
-                    {iconForStatus(entry.status)} {entry.name}
-                  </div>
-                ))}
-              </div>
-            ) : null
-          }
-        >
-          <div className="stats-card">
-            <div className="stats-value stats-other">{testStats.other}</div>
-            <div className="stats-label">Other</div>
-          </div>
-        </Tooltip>
+        {testStats.other > 0 && (
+          <Tooltip
+            title={
+              testStats.otherTests.length > 0 ? (
+                <div>
+                  {testStats.otherTests.map((entry, index) => (
+                    <div key={index}>
+                      {iconForStatus(entry.status)} {entry.name}
+                    </div>
+                  ))}
+                </div>
+              ) : null
+            }
+          >
+            <div className="stats-card">
+              <div className="stats-value stats-other">{testStats.other}</div>
+              <div className="stats-label">Other</div>
+            </div>
+          </Tooltip>
+        )}
       </div>
     ) : null;
 

@@ -86,13 +86,16 @@
   .player-subtitle {
     position: absolute;
     bottom: 52px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: inline-flex;
-    align-items: center;
+    // Centered with auto margins: a box at left 50% would wrap at half the width.
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: fit-content;
+    display: flex;
+    align-items: flex-start;
     gap: 8px;
-    height: 32px;
-    padding: 0 14px;
+    min-height: 32px;
+    padding: 5px 14px;
     background: rgba(80, 80, 80, 0.75);
     backdrop-filter: blur(8px);
     border-radius: 8px;
@@ -117,10 +120,9 @@
     .player-subtitle-text {
       font-size: 14px;
       font-weight: 500;
+      line-height: 22px;
       color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
       min-width: 0;
     }
   }
