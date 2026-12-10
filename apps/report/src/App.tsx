@@ -747,14 +747,19 @@ export function App() {
     // Group elements by data-group-id.
     // For backward compatibility with older reports that lack data-group-id,
     // each element without the attribute is treated as its own group.
+    // A Playwright test is one case even when it drove several pages: each
+    // page's agent writes its own dump, and they are merged by the test's id.
     const groupMap = new Map<string, Element[]>();
     let ungroupedCounter = 0;
 
     for (const el of validElements) {
       const groupId = el.getAttribute('data-group-id');
-      const decodedGroupId = groupId
-        ? decodeURIComponent(groupId)
-        : `__ungrouped_${ungroupedCounter++}`;
+      const testId = parseAttributesFromElement(el).playwright_test_id;
+      const decodedGroupId = testId
+        ? `__test_${testId}`
+        : groupId
+          ? decodeURIComponent(groupId)
+          : `__ungrouped_${ungroupedCounter++}`;
       if (!groupMap.has(decodedGroupId)) {
         groupMap.set(decodedGroupId, []);
       }
@@ -798,6 +803,12 @@ export function App() {
             // Only executions with a stable id are deduped; old-format entries
             // without id are always kept (they may be distinct despite same name).
             baseDump!.executions = dedupeExecutionsKeepLatest(allExecutions);
+            // The pages of one test ran in turn: play their steps in the order they ran.
+            if (new Set(elements.map((el) => el.getAttribute('data-group-id'))).size > 1) {
+              const startOf = (execution: any) =>
+                execution.tasks?.[0]?.timing?.start ?? 0;
+              baseDump!.executions.sort((a, b) => startOf(a) - startOf(b));
+            }
             cachedJsonContent = baseDump!;
 
             console.timeEnd('parse_grouped_dump');
