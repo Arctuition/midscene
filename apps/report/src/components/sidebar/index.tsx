@@ -59,6 +59,7 @@ interface SidebarProps {
   onDownloadReportMarkdownZip?: () => void;
   onReportCaseChange?: () => void;
   onOpenPlayer?: () => void;
+  showToolbar?: boolean;
 }
 
 const Sidebar = (props: SidebarProps = {}): JSX.Element => {
@@ -77,6 +78,7 @@ const Sidebar = (props: SidebarProps = {}): JSX.Element => {
     onDownloadReportMarkdownZip,
     onReportCaseChange,
     onOpenPlayer,
+    showToolbar = true,
   } = props;
   const groupedDump = useExecutionDump((store) => store.dump);
   const playwrightAttributes = useExecutionDump(
@@ -975,21 +977,23 @@ const Sidebar = (props: SidebarProps = {}): JSX.Element => {
 
   return (
     <div className={`side-bar ${reportViewMode}-view`}>
-      <div className="page-nav">
-        <div className="page-nav-left">
-          <div className="page-nav-top">
-            <div className="page-nav-leading">
-              {reportViewModeSwitch}
-              {reportViewMode === 'human' && (
-                <div className="page-nav-title">
-                  Switch: Command + Up / Down
-                </div>
-              )}
+      {showToolbar && (
+        <div className="page-nav">
+          <div className="page-nav-left">
+            <div className="page-nav-top">
+              <div className="page-nav-leading">
+                {reportViewModeSwitch}
+                {reportViewMode === 'human' && (
+                  <div className="page-nav-title">
+                    Switch: Command + Up / Down
+                  </div>
+                )}
+              </div>
+              {pageNavToolbar}
             </div>
-            {pageNavToolbar}
           </div>
         </div>
-      </div>
+      )}
       {showReportOverview && sideList}
       {reportViewMode === 'markdown' ? agentMarkdownContent : executionContent}
     </div>

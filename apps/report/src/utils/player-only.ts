@@ -49,3 +49,18 @@ export function getPlayerViewOptions(): PlayerViewOptions {
   }
   return parsePlayerViewOptions(window.location.search);
 }
+
+/**
+ * `toolbar=1` shows the bars above the step list and the player: the view
+ * switch, the markdown actions, Replay all and the timeline header. Hidden by
+ * default.
+ */
+export const TOOLBAR_PARAM = 'toolbar';
+
+export function isToolbarShown(): boolean {
+  if (typeof window === 'undefined') return false;
+  return isFlagEnabled(
+    new URLSearchParams(window.location.search),
+    TOOLBAR_PARAM,
+  );
+}

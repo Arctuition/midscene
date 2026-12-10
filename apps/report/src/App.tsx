@@ -52,8 +52,7 @@ import {
   getReportMarkdownView,
   markdownArchiveBaseName,
 } from './utils/markdown-export';
-import { formatModelBriefText } from './utils/model-brief';
-import { getPlayerViewOptions } from './utils/player-only';
+import { getPlayerViewOptions, isToolbarShown } from './utils/player-only';
 import {
   getEmptyDumpDescription,
   parseDumpAttributes,
@@ -122,12 +121,9 @@ function Visualizer(props: VisualizerProps): JSX.Element {
   const replayAllMode = useExecutionDump((store) => store.replayAllMode);
   const setPlayingTaskId = useExecutionDump((store) => store.setPlayingTaskId);
   const setGroupedDump = useExecutionDump((store) => store.setGroupedDump);
-  const sdkVersion = useExecutionDump((store) => store.sdkVersion);
-  const modelBriefs = useExecutionDump((store) => store.modelBriefs);
   const playwrightAttributes = useExecutionDump(
     (store) => store.playwrightAttributes,
   );
-  const modelBriefText = formatModelBriefText(modelBriefs);
   const reset = useExecutionDump((store) => store.reset);
   const [mainLayoutChangeFlag, setMainLayoutChangeFlag] = useState(0);
   const [sidebarWidth, setSidebarWidth] = useState(() => {
@@ -172,6 +168,7 @@ function Visualizer(props: VisualizerProps): JSX.Element {
     const options = getPlayerViewOptions();
     return { ...options, playerOnly: embedded ? false : options.playerOnly };
   }, [embedded]);
+  const showToolbar = useMemo(isToolbarShown, []);
 
   // Keep the URL hash in sync with the selected sidebar task (deep-linking).
   useTaskHashAnchor({ namespaced: embedded });
@@ -462,6 +459,7 @@ function Visualizer(props: VisualizerProps): JSX.Element {
             }
             onReportCaseChange={resetMarkdownImageSelection}
             onOpenPlayer={openMobilePlayer}
+            showToolbar={showToolbar}
           />
         </div>
         <div
@@ -541,34 +539,36 @@ function Visualizer(props: VisualizerProps): JSX.Element {
               />
             ) : (
               <>
-                <div className="main-right-toolbar">
-                  <button
-                    type="button"
-                    className="main-right-header"
-                    aria-expanded={!timelineCollapsed}
-                    onClick={() =>
-                      setTimelineCollapsed((collapsed) => !collapsed)
-                    }
-                  >
-                    <RecordVideocameraIcon
-                      aria-hidden="true"
-                      className="main-right-header-icon"
-                    />
-                    <span>Record</span>
-                  </button>
-                  {!replayAllMode && (
+                {showToolbar && (
+                  <div className="main-right-toolbar">
                     <button
                       type="button"
-                      className="mobile-detail-trigger"
-                      aria-controls="mobile-detail-drawer"
-                      aria-expanded={mobileDetailOpen}
-                      onClick={() => setMobileDetailOpen(true)}
+                      className="main-right-header"
+                      aria-expanded={!timelineCollapsed}
+                      onClick={() =>
+                        setTimelineCollapsed((collapsed) => !collapsed)
+                      }
                     >
-                      <InfoCircleOutlined aria-hidden="true" />
-                      <span>Information</span>
+                      <RecordVideocameraIcon
+                        aria-hidden="true"
+                        className="main-right-header-icon"
+                      />
+                      <span>Record</span>
                     </button>
-                  )}
-                </div>
+                    {!replayAllMode && (
+                      <button
+                        type="button"
+                        className="mobile-detail-trigger"
+                        aria-controls="mobile-detail-drawer"
+                        aria-expanded={mobileDetailOpen}
+                        onClick={() => setMobileDetailOpen(true)}
+                      >
+                        <InfoCircleOutlined aria-hidden="true" />
+                        <span>Information</span>
+                      </button>
+                    )}
+                  </div>
+                )}
                 {!timelineCollapsed && <Timeline key={mainLayoutChangeFlag} />}
                 <div className="main-content">{content}</div>
               </>
@@ -667,11 +667,6 @@ function Visualizer(props: VisualizerProps): JSX.Element {
                     <div className="page-nav-title">Report</div>
                   </div>
                   <div className="page-nav-right">
-                    <div className="page-nav-version">
-                      {sdkVersion ? `v${sdkVersion}` : 'unknown version'}
-                      {modelBriefText ? ` | ${modelBriefText}` : ''}
-                    </div>
-                    <div className="theme-divider" />
                     <button
                       type="button"
                       className="theme-toggle-button"
