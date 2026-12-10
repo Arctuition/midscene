@@ -23,6 +23,7 @@ import {
 } from '@midscene/visualizer';
 import { Tag, Tooltip } from 'antd';
 import { useState } from 'react';
+import { isDetailsShown } from '../../utils/player-only';
 import { isElementField, useExecutionDump } from '../store';
 
 function isPlainObject(value: unknown): value is Record<string, any> {
@@ -254,6 +255,7 @@ const objectWithoutKeys = (
 
 const DetailSide = ({ onClose }: { onClose?: () => void }): JSX.Element => {
   const task = useExecutionDump((store) => store.activeTask);
+  const showDetails = isDetailsShown();
   const dump = useExecutionDump((store) => store.insightDump);
   const { matchedElement: elements } = dump || {};
   const reasoningContent = task?.reasoning_content;
@@ -1101,12 +1103,14 @@ const DetailSide = ({ onClose }: { onClose?: () => void }): JSX.Element => {
         )}
       </div>
       <div className="info-content">
-        <details open>
-          <summary>
-            <span className="summary-text">Param</span>
-          </summary>
-          {taskInput}
-        </details>
+        {showDetails && (
+          <details open>
+            <summary>
+              <span className="summary-text">Param</span>
+            </summary>
+            {taskInput}
+          </details>
+        )}
         {task?.notes?.length ? (
           <details open>
             <summary>
@@ -1123,7 +1127,7 @@ const DetailSide = ({ onClose }: { onClose?: () => void }): JSX.Element => {
             </div>
           </details>
         ) : null}
-        {outputDataContent && (
+        {showDetails && outputDataContent && (
           <details open>
             <summary>
               <span className="summary-text">
@@ -1133,12 +1137,14 @@ const DetailSide = ({ onClose }: { onClose?: () => void }): JSX.Element => {
             <div className="item-list">{outputDataContent}</div>
           </details>
         )}
-        <details open>
-          <summary>
-            <span className="summary-text">Meta</span>
-          </summary>
-          {metaKVElement}
-        </details>
+        {showDetails && (
+          <details open>
+            <summary>
+              <span className="summary-text">Meta</span>
+            </summary>
+            {metaKVElement}
+          </details>
+        )}
       </div>
     </div>
   );

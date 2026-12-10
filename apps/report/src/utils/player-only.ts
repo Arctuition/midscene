@@ -64,3 +64,18 @@ export function isToolbarShown(): boolean {
     TOOLBAR_PARAM,
   );
 }
+
+/**
+ * `details=1` shows the Execution header with Model Call Details, and every
+ * section of a step's information. Without it, the information side shows
+ * only the step's notes, and only for a step that has notes.
+ */
+export const DETAILS_PARAM = 'details';
+
+export function isDetailsShown(): boolean {
+  if (typeof window === 'undefined') return false;
+  return isFlagEnabled(
+    new URLSearchParams(window.location.search),
+    DETAILS_PARAM,
+  );
+}

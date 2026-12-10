@@ -25,6 +25,7 @@ import {
   type MarkdownView,
   markdownZipDownloadTooltip,
 } from '../../utils/markdown-export';
+import { isDetailsShown } from '../../utils/player-only';
 import {
   hasDeepLocateFlag,
   hasDeepThinkFlag,
@@ -614,21 +615,23 @@ const Sidebar = (props: SidebarProps = {}): JSX.Element => {
 
   const executionContent = groupedDump ? (
     <div className="execution-info-section">
-      <div className="execution-info-title">
-        <div className="execution-info-title-left">
-          <MessageIcon width={16} height={16} />
-          Execution
+      {isDetailsShown() && (
+        <div className="execution-info-title">
+          <div className="execution-info-title-left">
+            <MessageIcon width={16} height={16} />
+            Execution
+          </div>
+          <div className="execution-info-title-right">
+            <Checkbox
+              className="token-usage-checkbox"
+              checked={proModeEnabled}
+              onChange={(e) => onProModeChange?.(e.target.checked)}
+            >
+              Model Call Details
+            </Checkbox>
+          </div>
         </div>
-        <div className="execution-info-title-right">
-          <Checkbox
-            className="token-usage-checkbox"
-            checked={proModeEnabled}
-            onChange={(e) => onProModeChange?.(e.target.checked)}
-          >
-            Model Call Details
-          </Checkbox>
-        </div>
-      </div>
+      )}
       <div className="executions-wrapper">
         <div className="tasks-table">
           {/* Header */}

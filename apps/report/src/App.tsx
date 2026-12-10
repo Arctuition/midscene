@@ -52,7 +52,11 @@ import {
   getReportMarkdownView,
   markdownArchiveBaseName,
 } from './utils/markdown-export';
-import { getPlayerViewOptions, isToolbarShown } from './utils/player-only';
+import {
+  getPlayerViewOptions,
+  isDetailsShown,
+  isToolbarShown,
+} from './utils/player-only';
 import {
   getEmptyDumpDescription,
   parseDumpAttributes,
@@ -169,6 +173,9 @@ function Visualizer(props: VisualizerProps): JSX.Element {
     return { ...options, playerOnly: embedded ? false : options.playerOnly };
   }, [embedded]);
   const showToolbar = useMemo(isToolbarShown, []);
+  const showDetails = useMemo(isDetailsShown, []);
+  const activeTask = useExecutionDump((store) => store.activeTask);
+  const showInformation = showDetails || Boolean(activeTask?.notes?.length);
 
   // Keep the URL hash in sync with the selected sidebar task (deep-linking).
   useTaskHashAnchor({ namespaced: embedded });
@@ -349,17 +356,32 @@ function Visualizer(props: VisualizerProps): JSX.Element {
           className="desktop-detail-layout"
           direction="horizontal"
         >
-          <Panel className="player-panel" defaultSize={75} maxSize={95}>
+          <Panel
+            id="player"
+            order={1}
+            className="player-panel"
+            defaultSize={75}
+            maxSize={showInformation ? 95 : 100}
+          >
             <div className="main-content-container">
               <DetailPanel autoPlay={autoPlay} />
             </div>
           </Panel>
-          <PanelResizeHandle className="resize-handle" />
-          <Panel className="information-panel" maxSize={95}>
-            <div className="main-side">
-              <DetailSide />
-            </div>
-          </Panel>
+          {showInformation && (
+            <>
+              <PanelResizeHandle className="resize-handle" />
+              <Panel
+                id="information"
+                order={2}
+                className="information-panel"
+                maxSize={95}
+              >
+                <div className="main-side">
+                  <DetailSide />
+                </div>
+              </Panel>
+            </>
+          )}
         </PanelGroup>
         <dialog
           id="mobile-detail-drawer"
