@@ -207,6 +207,27 @@ footer.mt-8 {
       font-size: 16px;
       font-weight: 600;
     }
+
+    .page-nav-heading {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 20px;
+
+      .page-nav-title,
+      .page-nav-subtitle {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .page-nav-subtitle {
+      padding-left: 4px;
+      color: #595959;
+      font-size: 12px;
+      line-height: 16px;
+    }
   }
 
   .page-nav-right {
@@ -386,6 +407,10 @@ footer.mt-8 {
   .page-nav {
     .page-nav-title {
       color: #f8fafd;
+    }
+
+    .page-nav-subtitle {
+      color: rgba(255, 255, 255, 0.65);
     }
   }
 

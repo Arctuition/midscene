@@ -104,12 +104,27 @@ const MIN_SIDEBAR_WIDTH = 200;
 const MIN_PLAYER_WIDTH = 320;
 const SIDEBAR_KEYBOARD_STEP = 24;
 
+type ReportInfo = { title?: string; subtitle?: string };
+
+// What the report is about, written into the page by whoever made it:
+// <script type="application/json" id="midscene-report-info">.
+function readReportInfo(): ReportInfo | null {
+  const text = document.getElementById('midscene-report-info')?.textContent;
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as ReportInfo;
+  } catch {
+    return null;
+  }
+}
+
 const clampSidebarWidth = (width: number, layoutWidth: number): number => {
   const maxWidth = Math.max(MIN_SIDEBAR_WIDTH, layoutWidth - MIN_PLAYER_WIDTH);
   return Math.min(maxWidth, Math.max(MIN_SIDEBAR_WIDTH, width));
 };
 
 function Visualizer(props: VisualizerProps): JSX.Element {
+  const reportInfo = useMemo(readReportInfo, []);
   const { dumps, embedded = false } = props;
 
   const executionDump = useExecutionDump((store: DumpStoreType) => store.dump);
@@ -698,7 +713,16 @@ function Visualizer(props: VisualizerProps): JSX.Element {
                 <div className="page-nav">
                   <div className="page-nav-left">
                     <Logo />
-                    <div className="page-nav-title">Report</div>
+                    <div className="page-nav-heading">
+                      <div className="page-nav-title">
+                        {reportInfo?.title || 'Report'}
+                      </div>
+                      {reportInfo?.subtitle && (
+                        <div className="page-nav-subtitle">
+                          {reportInfo.subtitle}
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="page-nav-right">
                     <button
