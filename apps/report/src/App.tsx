@@ -378,7 +378,9 @@ function Visualizer(props: VisualizerProps): JSX.Element {
     }
     return (
       <>
+        {/* A new group when the information panel comes or goes: the panels of a group must not change. */}
         <PanelGroup
+          key={showInformation ? 'with-information' : 'player-only'}
           autoSaveId="page-detail-layout-v2"
           className="desktop-detail-layout"
           direction="horizontal"
